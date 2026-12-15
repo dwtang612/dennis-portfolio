@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#171a15"/>
+  <rect width="32" height="32" rx="6" fill="#1c1a17"/>
   <text
     x="16"
     y="22"
     text-anchor="middle"
-    font-family="system-ui, -apple-system, sans-serif"
-    font-weight="700"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-weight="400"
     font-size="16"
-    fill="#bcc1b2"
-    letter-spacing="-0.5"
+    fill="#ece8e0"
+    letter-spacing="-0.3"
   >DT</text>
 </svg>

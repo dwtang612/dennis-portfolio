@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
-type Status = "idle" | "sending" | "success" | "error";
-type FieldErrors = { name?: string; email?: string; message?: string };
+type Status = "idle" | "sending" | "sent" | "error";
+type Field = "name" | "email" | "message";
+type FieldErrors = Partial<Record<Field, string>>;
 
 // Mirrors the server-side Zod rules in app/api/contact/route.ts so the client
 // rejects the same inputs the API would, before a request is ever made.
@@ -25,26 +26,55 @@ function validate(name: string, email: string, message: string): FieldErrors {
   return errors;
 }
 
+const labelClass =
+  "studio-mono studio-faint mb-1 block text-[11px] uppercase tracking-widest";
+
+// One field's error line. Always mounted so it can fade in (.studio-fade-msg),
+// but it holds no text while there is no error, so a screen reader never
+// meets a stale message. It is wired to its input by aria-describedby only
+// while it has something to say.
+function ErrorLine({ id, message }: { id: string; message?: string }) {
+  return (
+    <p
+      id={id}
+      className={`studio-fade-msg studio-mono mt-1.5 text-[11px] text-[var(--color-danger)] ${message ? "is-visible" : ""}`}
+    >
+      {message ?? ""}
+    </p>
+  );
+}
+
 export default function ContactForm({ enabled }: { enabled: boolean }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  // honeypot: real users never fill this; bots do.
+  const [values, setValues] = useState<Record<Field, string>>({
+    name: "",
+    email: "",
+    message: "",
+  });
+  // Honeypot: real visitors never see or fill this; bots do.
   const [company, setCompany] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  const disabled = !enabled || status === "sending";
+  const busy = status === "sending";
+  const disabled = !enabled || busy;
+
+  function update(field: Field, value: string) {
+    setValues((prev) => ({ ...prev, [field]: value }));
+    // Clear this field's error as the visitor starts fixing it, and let a
+    // "sent" or failure notice go once they begin a new message.
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+    if (status === "sent" || status === "error") setStatus("idle");
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (company.trim()) return;
 
     // The form carries noValidate, so the browser's own (silent) validation
-    // is off and this always runs. We do the checking and show the reason
-    // inline, then focus the first offending field.
-    const found = validate(name, email, message);
+    // is off and this always runs. Reasons are shown inline, and focus goes
+    // to the first field that needs attention.
+    const found = validate(values.name, values.email, values.message);
     setErrors(found);
     const firstInvalid = (["name", "email", "message"] as const).find((k) => found[k]);
     if (firstInvalid) {
@@ -57,78 +87,46 @@ export default function ContactForm({ enabled }: { enabled: boolean }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message, company }),
+        body: JSON.stringify({ ...values, company }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
       };
+      // Only a confirmed write counts as sent. Anything else says so, so a
+      // message is never lost while the visitor believes it went through.
       if (!res.ok || !data.ok) {
-        setErrorMsg(data.error ?? "Failed to send.");
+        setErrorMsg(data.error ?? "Failed to send. Please try again, or email me directly.");
         setStatus("error");
         return;
       }
-      setStatus("success");
-      setName("");
-      setEmail("");
-      setMessage("");
+      setStatus("sent");
+      setValues({ name: "", email: "", message: "" });
     } catch {
       setErrorMsg("Network error. Please try again.");
       setStatus("error");
     }
   }
 
-  if (status === "success") {
-    return (
-      <div
-        style={{
-          padding: 40,
-          background: "var(--color-field, #bcc1b2)",
-          border: "1px solid var(--color-border-soft, #8b9280)",
-          borderRadius: 16,
-          textAlign: "center",
-        }}
-      >
-        <div style={{ fontSize: 40, marginBottom: 12 }}>✓</div>
-        <h3 style={{ fontSize: 20, margin: "0 0 6px" }}>Message sent</h3>
-        <p style={{ color: "var(--color-text-muted, #363b31)", margin: 0, fontSize: 15 }}>
-          Thanks, I&apos;ll be in touch soon.
-        </p>
-      </div>
-    );
-  }
-
-  const labelStyle: CSSProperties = {
-    fontFamily: "var(--font-mono-stack)",
-    display: "flex",
-    flexDirection: "column",
-    gap: 7,
-    fontSize: 12,
-    color: "var(--color-text-muted, #363b31)",
-    letterSpacing: "0.04em",
-  };
-  const errStyle: CSSProperties = {
-    fontFamily: "var(--font-mono-stack)",
-    fontSize: 11,
-    letterSpacing: 0,
-    textTransform: "none",
-    color: "var(--color-danger, #a3221d)",
-  };
-
-  // Clears a field's error as the visitor starts fixing it.
-  const clearError = (field: keyof FieldErrors) =>
-    setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  const fieldProps = (field: Field) => ({
+    id: `cf-${field}`,
+    name: field,
+    required: true,
+    value: values[field],
+    disabled,
+    "aria-invalid": errors[field] ? true : undefined,
+    "aria-describedby": errors[field] ? `cf-${field}-err` : undefined,
+    className: "studio-line-input",
+  });
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      style={{ display: "flex", flexDirection: "column", gap: 14 }}
-    >
-      <div style={{ position: "absolute", left: -9999, opacity: 0 }} aria-hidden="true">
-        <label htmlFor="contact-company">Company (leave this empty)</label>
+    <form onSubmit={onSubmit} noValidate className="space-y-7 lg:col-span-7">
+      {/* Off-screen rather than display:none, which some bots skip. Hidden
+          from assistive tech and the tab order. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden opacity-0">
+        <label htmlFor="cf-company">Company (leave this empty)</label>
         <input
-          id="contact-company"
+          id="cf-company"
           name="company"
           type="text"
           tabIndex={-1}
@@ -139,117 +137,79 @@ export default function ContactForm({ enabled }: { enabled: boolean }) {
       </div>
 
       {!enabled ? (
-        <p
-          className="mono"
-          style={{
-            margin: 0,
-            padding: 12,
-            borderRadius: "var(--radius-field)",
-            border: "1px solid var(--color-border-soft, #8b9280)",
-            background: "var(--color-field, #bcc1b2)",
-            fontSize: 12,
-            color: "var(--color-text-muted, #363b31)",
-          }}
-        >
-          Form is read-only here. Set MONGODB_URI to enable submissions, or email me directly above.
+        <p className="studio-mono studio-muted studio-hairline-t studio-hairline-b py-3 text-xs">
+          The form is read-only here. Set MONGODB_URI to enable submissions, or email me directly.
         </p>
       ) : null}
 
-      {/* auto-fit rather than a hard "1fr 1fr": the name/email pair has to
-          stack on a phone, and a fixed two-up pushed the second field past
-          the viewport edge, which scrolls the whole page sideways. */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))",
-          gap: 14,
-        }}
-      >
-        <label style={labelStyle}>
-          NAME
+      <div className="grid grid-cols-1 gap-7 sm:grid-cols-2">
+        <div>
+          <label htmlFor="cf-name" className={labelClass}>
+            Name
+          </label>
           <input
-            id="cf-name"
+            {...fieldProps("name")}
             type="text"
-            required
+            autoComplete="name"
             maxLength={120}
-            value={name}
-            disabled={disabled}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "cf-name-err" : undefined}
-            onChange={(e) => {
-              setName(e.target.value);
-              clearError("name");
-            }}
-            className="field"
+            placeholder="Alex Rivera"
+            onChange={(e) => update("name", e.target.value)}
           />
-          {errors.name ? (
-            <span id="cf-name-err" style={errStyle}>
-              {errors.name}
-            </span>
-          ) : null}
-        </label>
-        <label style={labelStyle}>
-          EMAIL
+          <ErrorLine id="cf-name-err" message={errors.name} />
+        </div>
+
+        <div>
+          <label htmlFor="cf-email" className={labelClass}>
+            Email
+          </label>
           <input
-            id="cf-email"
+            {...fieldProps("email")}
             type="email"
-            required
+            autoComplete="email"
             maxLength={254}
-            value={email}
-            disabled={disabled}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? "cf-email-err" : undefined}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              clearError("email");
-            }}
-            className="field"
+            placeholder="alex@company.com"
+            onChange={(e) => update("email", e.target.value)}
           />
-          {errors.email ? (
-            <span id="cf-email-err" style={errStyle}>
-              {errors.email}
-            </span>
-          ) : null}
-        </label>
+          <ErrorLine id="cf-email-err" message={errors.email} />
+        </div>
       </div>
 
-      <label style={labelStyle}>
-        MESSAGE
+      <div>
+        <label htmlFor="cf-message" className={labelClass}>
+          Message
+        </label>
         <textarea
-          id="cf-message"
-          required
-          rows={5}
+          {...fieldProps("message")}
+          rows={3}
           maxLength={5000}
-          value={message}
-          disabled={disabled}
-          aria-invalid={errors.message ? true : undefined}
-          aria-describedby={errors.message ? "cf-message-err" : undefined}
-          onChange={(e) => {
-            setMessage(e.target.value);
-            clearError("message");
-          }}
-          className="field"
-          style={{ resize: "vertical" }}
+          placeholder="Tell me about the role, team, or problem space..."
+          onChange={(e) => update("message", e.target.value)}
+          className="studio-line-input resize-y"
         />
-        {errors.message ? (
-          <span id="cf-message-err" style={errStyle}>
-            {errors.message}
-          </span>
-        ) : null}
-      </label>
+        <ErrorLine id="cf-message-err" message={errors.message} />
+      </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
         <button
           type="submit"
           disabled={disabled}
-          className="btn btn-solid"
-          style={{ alignSelf: "flex-start", padding: "14px 26px" }}
+          className="studio-btn-solid studio-mono px-6 py-3 text-xs uppercase tracking-wider"
         >
-          {status === "sending" ? "Sending…" : "Send message →"}
+          {busy ? "Sending..." : status === "sent" ? "Sent" : "Send message →"}
         </button>
-        {status === "error" ? (
-          <span style={{ fontSize: 13, color: "var(--color-danger, #a3221d)" }}>{errorMsg}</span>
-        ) : null}
+
+        {/* One polite live region for the outcome, success or failure, so
+            it is announced as well as shown. */}
+        <span
+          role="status"
+          className={`studio-fade-msg studio-mono text-xs ${status === "sent" || status === "error" ? "is-visible" : ""} ${status === "error" ? "text-[var(--color-danger)]" : "text-[var(--color-accent)]"}`}
+        >
+          {status === "sent"
+            ? "Message received. I'll reply shortly."
+            : status === "error"
+              ? errorMsg
+              : ""}
+        </span>
       </div>
     </form>
   );

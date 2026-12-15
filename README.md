@@ -10,24 +10,20 @@ form.
 - **Static-first, dynamic where it matters.** Home, Journey, Projects, and
   each project case study prerender at build time; only the contact API
   and admin dashboard run server-side.
-- **Sage-and-oxblood visual system.** Muted olive base with a deep
-  red-brown accent, Space Grotesk + IBM Plex Mono, per-route fade-in
-  transitions. Every colour, the vertical rhythm and the shared component
-  shapes all resolve from tokens in `globals.css`, so the whole site
-  re-skins from one file.
-- **Summonable ambient black hole.** Off by default; the hero's wave
-  emoji toggles it. A full-viewport 2D canvas draws a self-drifting
-  hole with an accretion disk, photon ring, swirling stars, and a
-  computer-vision tracking HUD (corner brackets, rotating reticle,
-  breadcrumb trail, live coords/confidence/velocity). It drifts across
-  the whole viewport on a Lissajous path, eased back by a soft boundary
-  before anything clips, and scales down on small screens. Text it passes
-  over brightens to white so nothing is lost in the dark.
-- **Clickable tech pills.** The Technologies section is text pills
-  rather than a logo grid; selecting one reveals a one-line description
-  that reacts to the black hole like everything else.
+- **Calm literary studio.** Warm putty canvas, espresso ink and a
+  botanical sage accent, with Newsreader headlines, DM Sans body copy and
+  IBM Plex Mono metadata, all self-hosted through `next/font`. An editorial
+  layout of numbered, ruled-off sections with hairline lists and no boxed
+  cards. Motion is slow and gallery-paced: project rows open in place, the
+  technology readout crossfades, messages fade in, and all of it honours
+  the operating system's reduced-motion setting. Every colour and the
+  motion curve resolve from tokens in `globals.css`.
+- **Technology index.** A sticky column with a readout beside a ledger of
+  technologies; selecting one crossfades in a one-line description.
 - **MongoDB-backed contact form.** Writes go through a typed,
-  Zod-validated Next.js route handler. Admin dashboard at `/admin` uses
+  Zod-validated Next.js route handler, with a honeypot for bots and inline
+  validation that mirrors the server's rules. Only a confirmed write shows
+  as sent; failures say so and keep the visitor's text. Admin dashboard at `/admin` uses
   HMAC-signed session cookies (no auth library).
 - **Sticky, route-aware top bar.** One `SiteNav` renders the full nav on
   the homepage and a "Back home" / "Back to projects" link everywhere
@@ -43,7 +39,7 @@ form.
 | Runtime | React 19, Node 20 (pinned via Volta) |
 | Language | TypeScript 5.9 |
 | Styling | Tailwind 4, CSS variables |
-| Fonts | Space Grotesk (sans), IBM Plex Mono |
+| Fonts | Newsreader (display), DM Sans (body), IBM Plex Mono (metadata) |
 | Data | MongoDB Atlas via Mongoose, validated with Zod |
 | UI | shadcn/ui-style primitives, hand-rolled SVG icons |
 | Tooling | pnpm, ESLint 9 (flat config), Volta |
@@ -52,7 +48,7 @@ form.
 
 ```
 app/
-  page.tsx                    Home: top nav, hero, technologies, projects, contact form
+  page.tsx                    Home: hero, technologies, projects, contact form
   journey/page.tsx            Long-form bio, experience, education
   projects/page.tsx           Project index
   projects/[slug]/page.tsx    Per-project case study (statically generated)
@@ -64,13 +60,12 @@ app/
   template.tsx                Per-navigation scroll-to-top + fade-in
   layout.tsx                  Root layout, sticky nav slot, text-link footer
   icon.svg                    Favicon, palette-matched
-  globals.css                 Palette/space/shape tokens, shared classes
+  globals.css                 Palette, font and motion tokens, .studio-* classes
 components/
-  BlackHole.tsx               Ambient black hole canvas + CV tracking HUD
-  HeroInteractive.tsx         Hero copy + the toggle that summons the hole
-  SplitText.tsx               Wraps a string in per-word spans the hole lights
-  TechPills.tsx               Clickable tech pills + selected blurb
-  site_nav.tsx                Sticky top bar; full nav on /, back link elsewhere
+  site_nav.tsx                Sticky top bar; section links on /, back link elsewhere
+  tech_index.tsx              Homepage technology ledger + crossfading readout
+  project_accordion.tsx       Homepage project rows that expand in place
+  la_clock.tsx                Los Angeles time for the hero's metadata strip
   AnimatedArrow.tsx           Shared SVG arrow (hover + click animations)
   AnimatedArrowLink.tsx       Link wrapping AnimatedArrow
   ContactForm.tsx             Client form posting to /api/contact
@@ -102,7 +97,7 @@ everything else (Home, Journey, Projects, the experiments) is static.
 
 ## Implementation notes
 
-For design rationale, physics constants, animation systems, and other
+For design rationale, animation systems, and other
 non-obvious decisions, see [DESIGN_NOTES.md](./DESIGN_NOTES.md).
 
 ## License

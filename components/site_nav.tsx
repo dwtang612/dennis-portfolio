@@ -4,30 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatedArrowLink } from "@/components/AnimatedArrowLink";
 
-// Rendered from layout.tsx *outside* <main>, which is the only way to sit
-// above the top fade. Inside <main> (relative z-[1]) every descendant is
-// capped at z-1 by that stacking context, and template.tsx's .route-fade-in
-// adds a second cap of its own, so no z-index on the nav itself could lift it
-// clear. The result there was nav text veiled by the fade.
-//
-// Layout, stickiness and the backdrop all live in .site-nav in globals.css.
+const linkClass =
+  "transition-colors duration-200 hover:text-[var(--color-text-primary)]";
+
+// Rendered from layout.tsx outside <main>, so it is never capped by a
+// stacking context inside the page (template.tsx's .route-fade-in creates
+// one). Stickiness, the 50% backdrop and the hairline live in .site-nav in
+// globals.css.
 export function SiteNav() {
   const pathname = usePathname();
 
   // Admin keeps its own chrome.
   if (pathname.startsWith("/admin")) return null;
 
-  // Every other route gets the back link as a sticky bar in the same slot as
-  // the homepage nav, so it sits at the top of the page and stays there while
-  // scrolling. It used to live inside each page, which meant it scrolled away
-  // and, before the fades were removed, started life hidden underneath one.
+  // Every other route gets a back link in the same sticky slot.
   if (pathname !== "/") {
     const toProjects = pathname.startsWith("/projects/");
     return (
-      <nav className="site-nav">
-        {/* mx-auto here but not on the homepage: these routes keep <main>'s
-            centred column, so a left-aligned bar would sit out of line with
-            the content beneath it. */}
+      <nav className="site-nav" aria-label="Site">
         <div className="site-nav-inner mx-auto">
           <AnimatedArrowLink
             href={toProjects ? "/projects" : "/"}
@@ -42,39 +36,31 @@ export function SiteNav() {
   }
 
   return (
-    <nav className="site-nav">
-      {/* mx-auto to match <main>'s centred column, so "Dennis Tang" lines up
-          with the hero beneath it. */}
+    <nav className="site-nav" aria-label="Site">
       <div className="site-nav-inner mx-auto">
-      <Link
-        href="/"
-        style={{
-          fontWeight: 700,
-          fontSize: "clamp(15px, 1.8vw, 17px)",
-          color: "var(--color-text-primary, #171a15)",
-          letterSpacing: "-0.01em",
-        }}
-      >
-        Dennis Tang
-      </Link>
-      <div
-        className="mono"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "clamp(14px, 3vw, 28px)",
-          fontSize: "clamp(13px, 1.5vw, 14px)",
-        }}
-      >
-        <Link href="/" style={{ color: "var(--color-text-primary, #171a15)" }}>
-          Home
+        <Link href="/" className="flex items-center gap-3">
+          <span aria-hidden className="inline-block h-2 w-2 shrink-0 bg-[var(--color-accent)]" />
+          <span className="text-sm font-medium tracking-tight">Dennis Tang</span>
+          <span className="studio-mono studio-faint hidden text-[11px] sm:inline">
+            / dennistang.dev
+          </span>
         </Link>
-        <Link href="/journey" style={{ color: "var(--color-text-muted, #363b31)" }}>
-          Journey
-        </Link>
-        <Link href="/projects" style={{ color: "var(--color-text-muted, #363b31)" }}>
-          Projects
-        </Link>
+
+        {/* Section anchors, plus Journey, which has no section on this page
+            and would otherwise be unreachable from it. */}
+        <div className="studio-muted flex items-center gap-4 text-[13px] sm:gap-7">
+          <a href="#technologies" className={`${linkClass} hidden sm:inline`}>
+            Technologies
+          </a>
+          <a href="#projects" className={linkClass}>
+            Projects
+          </a>
+          <Link href="/journey" className={linkClass}>
+            Journey
+          </Link>
+          <a href="#contact" className={linkClass}>
+            Contact
+          </a>
         </div>
       </div>
     </nav>
