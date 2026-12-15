@@ -1,17 +1,24 @@
 import Link from "next/link";
 import { projects } from "@/data/projects";
 import { isMongoConfigured } from "@/lib/mongodb";
+import { SOCIAL_LINKS } from "@/components/Socials";
 import ContactForm from "@/components/ContactForm";
-import { HeroInteractive } from "@/components/HeroInteractive";
-import { TechPills } from "@/components/TechPills";
-import { SplitText } from "@/components/SplitText";
+import { TechIndex } from "@/components/tech_index";
+import { ProjectAccordion } from "@/components/project_accordion";
+import { LaClock } from "@/components/la_clock";
 
-function Eyebrow({ num, label }: { num: string; label: string }) {
+// 05 Studio homepage, ported from the PortfolioStudio.tsx mockup. A server
+// component, so the page still prerenders; only the technology index, the
+// project rows, the clock and the form ship as client code.
+
+const linkGhost =
+  "studio-btn-ghost studio-mono px-4 py-2.5 text-xs uppercase tracking-wider";
+
+function SectionLabel({ children }: { children: string }) {
   return (
-    <div className="eyebrow">
-      <span className="eyebrow-num">{num}</span>
-      <h2 className="eyebrow-label">{label}</h2>
-    </div>
+    <span className="studio-mono studio-faint mb-3 block text-[11px] uppercase tracking-[0.14em]">
+      {children}
+    </span>
   );
 }
 
@@ -20,142 +27,135 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Nav lives in layout.tsx as <SiteNav />. See the note there. */}
-      <HeroInteractive />
+      {/* ============ Hero ============ */}
+      <section className="pb-20 pt-12 sm:pb-28 sm:pt-20">
+        <div className="studio-hairline-b studio-mono studio-muted mb-10 flex flex-wrap items-center justify-between gap-4 pb-8 text-[11px] uppercase tracking-[0.12em]">
+          <div className="flex items-center gap-2.5">
+            <span aria-hidden className="inline-block h-1.5 w-1.5 bg-[var(--color-accent)]" />
+            <span>Software Engineer · Los Angeles, CA</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <span>OPTRO</span>
+            <span aria-hidden className="studio-faint">/</span>
+            <span>Georgia Tech MS</span>
+            <span aria-hidden className="studio-faint hidden sm:inline">/</span>
+            <span className="hidden sm:inline">
+              <LaClock />
+            </span>
+          </div>
+        </div>
 
-      <section style={{ padding: "var(--space-section) 0 24px" }}>
-        <Eyebrow num="01" label="Technologies" />
-        <TechPills />
+        <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-8">
+            <h1 className="studio-hero-headline">
+              Building verification systems &amp; software that stays <em>honest.</em>
+            </h1>
+          </div>
+
+          <div className="space-y-6 lg:col-span-4">
+            <p className="studio-muted text-[15px] leading-[1.7]">
+              I write Python and TypeScript at{" "}
+              <strong className="font-medium text-[var(--color-text-primary)]">OPTRO</strong>,
+              building the automated verification that keeps our backend and frontend services
+              honest, containerized with Docker and Kubernetes and wired into GitHub Actions so
+              problems surface before they ship.
+            </p>
+            <p className="studio-muted text-[14px] leading-[1.7]">
+              Outside of that I build fullstack apps end to end, and I&apos;m working toward AI and
+              robotics through an MS in Computational Perception &amp; Robotics at Georgia Tech.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href={`mailto:${SOCIAL_LINKS.email}`}
+                className="studio-btn-solid studio-mono px-5 py-2.5 text-xs uppercase tracking-wider"
+              >
+                Email me →
+              </a>
+              <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" className={linkGhost}>
+                GitHub ↗
+              </a>
+              <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" className={linkGhost}>
+                LinkedIn ↗
+              </a>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section style={{ padding: "var(--space-section-lg) 0 24px" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 10,
-            marginBottom: "clamp(18px, 3vw, 26px)",
-          }}
-        >
-          <Eyebrow num="02" label="Selected Projects" />
+      {/* ============ 01 / Technologies ============ */}
+      <section
+        id="technologies"
+        aria-labelledby="technologies-heading"
+        className="studio-section-rule py-16 sm:py-24"
+      >
+        <TechIndex />
+      </section>
+
+      {/* ============ 02 / Selected projects ============ */}
+      <section
+        id="projects"
+        aria-labelledby="projects-heading"
+        className="studio-section-rule py-16 sm:py-24"
+      >
+        <div className="flex flex-col justify-between gap-4 pb-10 sm:flex-row sm:items-end">
+          <div>
+            <SectionLabel>02 / Selected Work</SectionLabel>
+            <h2 id="projects-heading" className="studio-section-heading">
+              Selected Projects
+            </h2>
+          </div>
           <Link
-            className="mono"
             href="/projects"
-            style={{ fontSize: 13, color: "var(--color-accent, #7b2d26)" }}
+            className="studio-mono text-[11px] uppercase tracking-wider text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
           >
             All projects →
           </Link>
         </div>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
-            gap: 16,
-          }}
-        >
-          {projects.map((p) => (
-            <Link
-              key={p.slug}
-              href={`/projects/${p.slug}`}
-              className="card"
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  marginBottom: "clamp(24px, 5vw, 44px)",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: 12,
-                      color: "var(--color-text-subtle, #414738)",
-                      letterSpacing: "0.06em",
-                    }}
-                  >
-                    {p.year}
-                  </span>
-                  {p.status === "in-progress" ? (
-                    <span
-                      className="mono"
-                      style={{
-                        fontSize: 11,
-                        padding: "2px 8px",
-                        borderRadius: 999,
-                        color: "var(--color-on-dark, #f1f2ec)",
-                        background: "var(--color-accent, #7b2d26)",
-                        letterSpacing: "0.04em",
-                      }}
-                    >
-                      In progress
-                    </span>
-                  ) : null}
-                </div>
-                <span style={{ fontSize: 20 }}>↗</span>
-              </div>
-              <h3
-                style={{
-                  fontSize: "clamp(19px, 2.2vw, 22px)",
-                  fontWeight: 600,
-                  margin: "0 0 8px",
-                  letterSpacing: "-0.01em",
-                }}
-              >
-                <SplitText>{p.title}</SplitText>
-              </h3>
-              {p.tagline ? (
-                <p style={{ fontSize: 15, lineHeight: 1.5, color: "var(--color-text-muted, #363b31)", margin: 0 }}>
-                  <SplitText>{p.tagline}</SplitText>
-                </p>
-              ) : null}
-            </Link>
-          ))}
-        </div>
+        <ProjectAccordion projects={projects} />
       </section>
 
-      <section id="contact" style={{ padding: "var(--space-section-xl) 0 40px" }}>
-        <div
-          style={{
-            display: "grid",
-            // Single column until there is room for two; the fixed
-            // "1fr 1.1fr" crushed the form on phones.
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
-            gap: "clamp(28px, 5vw, 48px)",
-            alignItems: "start",
-          }}
-        >
-          <div>
-            <Eyebrow num="03" label="Contact" />
-            <p
-              style={{
-                fontSize: "clamp(26px, 3.6vw, 38px)",
-                lineHeight: 1.15,
-                letterSpacing: "-0.02em",
-                fontWeight: 600,
-                margin: "16px 0 20px",
-              }}
-            >
-              <SplitText>Say hello.</SplitText>
+      {/* ============ 03 / Contact ============ */}
+      <section
+        id="contact"
+        aria-labelledby="contact-heading"
+        // Light bottom padding: the layout footer brings its own top margin.
+        className="studio-section-rule pb-6 pt-16 sm:pt-24"
+      >
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="space-y-5 lg:col-span-5">
+            <SectionLabel>03 / Contact</SectionLabel>
+            <h2 id="contact-heading" className="studio-section-heading">
+              Say <em>hello.</em>
+            </h2>
+            <p className="studio-muted max-w-md text-[15px] leading-[1.7]">
+              Recruiting for a software engineering role? I&apos;d love to hear about it. Drop a
+              note and I&apos;ll get back to you fast.
             </p>
-            <p
-              style={{
-                fontSize: 16,
-                lineHeight: 1.6,
-                color: "var(--color-text-muted, #363b31)",
-                margin: 0,
-                maxWidth: 340,
-              }}
-            >
-              <SplitText>
-                {"Recruiting for a software engineering role? I'd love to hear about it. Drop a note and I'll get back to you fast."}
-              </SplitText>
-            </p>
+
+            <div className="studio-hairline-t studio-mono flex flex-wrap gap-6 pt-6 text-xs uppercase tracking-wider">
+              <a href={`mailto:${SOCIAL_LINKS.email}`} className="transition-opacity hover:opacity-70">
+                Email ↗
+              </a>
+              <a
+                href={SOCIAL_LINKS.github}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-opacity hover:opacity-70"
+              >
+                GitHub ↗
+              </a>
+              <a
+                href={SOCIAL_LINKS.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-opacity hover:opacity-70"
+              >
+                LinkedIn ↗
+              </a>
+            </div>
           </div>
+
           <ContactForm enabled={formEnabled} />
         </div>
       </section>

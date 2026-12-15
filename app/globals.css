@@ -1,60 +1,64 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 :root {
-  /* Sage-olive + oxblood. Deliberately away from the original warm
-     stone/coral pairing, which read as Anthropic's palette: warm neutral
-     plus terracotta is a very recognisable combination. Green in the ground
-     and a deep red-brown accent break it while staying earthy rather than
-     cold.
+  /* 05 Studio: a calm literary studio. Warm putty canvas, espresso ink,
+     botanical sage accent. The five named colours come from DESIGN.md;
+     everything else here is derived from them.
 
-     Base luminance is held at ~0.39, matching every palette this page has
-     worn, so the contrast ratios below carry over intact: body text at
-     roughly 7.5:1 and the muted tones above 4.5:1. */
-  --color-base: #a8ae9c;
-  --color-surface: #b8bdad;
-  --color-card: #9aa08e;
-  --color-field: #bcc1b2;
+     Contrast against the canvas (WCAG): espresso ink ~15:1, secondary ink
+     6.1:1, sage accent 6.6:1, and the quietest text tier 4.7:1, so every
+     text token clears 4.5:1. */
+  --color-base: #ece8e0; /* canvas: warm putty */
+  --color-surface: #e2ddd3; /* subtle surface */
+  --color-card: #e2ddd3; /* used by the Badge / Button primitives */
 
-  --color-border: #7f8674;
-  --color-border-soft: #8b9280;
-  --color-border-dashed: #868d7b;
-  --color-border-hover: #6e7565;
+  /* Hairlines are decorative and deliberately faint. Form fields are not:
+     an input's edge is what identifies it, so it needs 3:1 against the
+     canvas (WCAG 1.4.11); #8f897d gives 3.1:1. */
+  --color-rule: rgba(28, 26, 23, 0.14);
+  --color-border: #d6d0c5;
+  --color-border-field: #8f897d;
 
-  --color-text-primary: #171a15;
-  --color-text-secondary: #2a2e26;
-  --color-text-muted: #363b31;
-  --color-text-subtle: #414738;
-  --color-text-faint: #4e553f;
-  --color-on-dark: #f1f2ec;
+  --color-text-primary: #1c1a17; /* espresso */
+  --color-text-secondary: #5a554c;
+  --color-text-muted: #5a554c;
+  --color-text-faint: #6b655b;
+  --color-on-dark: #ece8e0;
 
-  --color-accent: #7b2d26;
-  --color-accent-hover: #5c1f1a;
-  --color-accent-subtle: #bcc0b0;
-  --color-danger: #a3221d;
+  --color-accent: #465443; /* botanical sage */
+  --color-accent-hover: #36412f;
+  --color-accent-subtle: #dce0d6;
+  --color-accent-wash: rgba(70, 84, 67, 0.08);
+  --color-on-accent: #f5f3ee;
+  --color-danger: #9a3324;
 
-  /* Declared here as well as in @theme: `@theme inline` bakes its values
-     into utilities rather than emitting a custom property, so var(--font-mono)
-     does not resolve at runtime. Six files each declared this stack as a
-     local `const mono` before. */
-  --font-mono-stack: "IBM Plex Mono", ui-monospace, monospace;
+  /* The families come from next/font in layout.tsx, which self-hosts them
+     and sets --font-newsreader, --font-dm-sans and --font-plex-mono on
+     <html>. Build stacks from those variables rather than writing family
+     names out: they also carry next/font's metric-matched fallback face,
+     which keeps layout steady while the fonts load.
 
-  /* Vertical rhythm. These clamps were repeated as inline literals across
-     page.tsx, TechPills and HeroInteractive; one definition keeps the
-     sections in step. */
-  --space-section: clamp(28px, 5vw, 40px);
-  --space-section-lg: clamp(36px, 7vw, 56px);
-  --space-section-xl: clamp(40px, 8vw, 64px);
+     Declared here as well as in @theme: `@theme inline` bakes its values
+     into utilities rather than emitting a custom property, so var(--font-*)
+     does not resolve at runtime from inline styles. */
+  --font-display-stack: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-body-stack: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono-stack: var(--font-plex-mono), ui-monospace, monospace;
 
-  --radius-field: 10px;
-  --radius-card: 16px;
+  /* Motion. Slow, deliberate, never springy. */
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --color-background: var(--color-base);
   --color-foreground: var(--color-text-primary);
-  --font-sans: "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -64,183 +68,255 @@ body {
 }
 
 body {
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--font-body-stack);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Headlines are set in Newsreader site-wide. In the base layer so any
+   Tailwind utility (or a class like .studio-mono) still overrides it:
+   unlayered CSS would beat every utility regardless of specificity. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display-stack);
+    font-optical-sizing: auto;
+  }
 }
 
 ::selection {
   background-color: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
-/* ---------------------------------------------------------------------
-   Shared homepage primitives. These were inline style objects duplicated
-   across page.tsx, HeroInteractive, TechPills, ContactForm and site_nav,
-   which is why the palette change needed 64 edits across six files.
-   --------------------------------------------------------------------- */
+/* In-page anchors (#technologies, #projects, #contact) land below the
+   sticky nav instead of underneath it. */
+section[id] {
+  scroll-margin-top: 80px;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
 
 .mono {
   font-family: var(--font-mono-stack);
 }
 
-/* Sticky bar. The ::before is a backdrop only as tall as the nav itself,
-   replacing the old 120px page-wide top fade: that fade sat at z-5 over the
-   BlackHole canvas at z-0 and sheared the top off the hole. This masks the
-   content scrolling underneath while occluding far less. */
-/* The bar spans the full width so its backdrop does too; only the contents
-   are constrained. Putting the max-width on the bar itself left the backdrop
-   ending at 1024px, a hard vertical edge with the black hole visible beside
-   it. Width comes from the block layout, not 100vw, so the scrollbar cannot
-   push the page sideways. */
+/* ---------------------------------------------------------------------
+   Sticky nav (components/site_nav.tsx). Rendered from layout.tsx outside
+   <main>. Translucent at 50% with a blur behind it, hairline beneath.
+   --------------------------------------------------------------------- */
 .site-nav {
   position: sticky;
   top: 0;
-  z-index: 10;
-}
-.site-nav::before {
-  content: "";
-  position: absolute;
-  /* Runs a full viewport height above the bar. Rubber-band overscroll drags
-     the page down past its own top edge, and a backdrop that stopped at the
-     bar would expose a hard colour seam at that moment. */
-  top: -100vh;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  background-color: var(--color-base);
-  opacity: 0.5;
-  /* Masked rather than gradient-filled: the fade then stays pinned to the
-     last 26px regardless of how tall the box is, so extending upward does
-     not stretch it. */
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    #000 calc(100% - 26px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
+  z-index: 30;
+  background-color: color-mix(in srgb, var(--color-base) 50%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-rule);
 }
 .site-nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px;
   max-width: 64rem;
-  /* Owns both axes rather than leaning on a px-6 utility: this rule is
-     emitted after Tailwind's, so a `padding: X 0` shorthand silently zeroed
-     the horizontal padding and jammed the brand against the viewport edge.
-     Keep 1.5rem in step with <main>'s px-6 in layout.tsx. */
-  padding-block: clamp(14px, 2.5vw, 22px);
+  height: 64px;
+  /* Keep 1.5rem in step with <main>'s px-6 in layout.tsx. */
   padding-inline: 1.5rem;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 20px;
-  border-radius: var(--radius-field);
+/* ---------------------------------------------------------------------
+   05 Studio primitives, ported from the PortfolioStudio.tsx mockup. Its
+   own colour variables (--bg, --ink, --rule...) are mapped onto the tokens
+   above rather than duplicated, and its transition timings are kept as
+   designed.
+   --------------------------------------------------------------------- */
+.studio-display {
+  font-family: var(--font-display-stack);
+}
+.studio-mono {
   font-family: var(--font-mono-stack);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
 }
-.btn-solid {
-  background: var(--color-text-primary);
-  color: var(--color-on-dark);
-  border: none;
+.studio-muted {
+  color: var(--color-text-secondary);
 }
-.btn-ghost {
-  background: transparent;
+/* The mockup used #847e73 here, which is 3.3:1 against the canvas and
+   fails WCAG for the small labels it was used on. This tier is 4.7:1. */
+.studio-faint {
+  color: var(--color-text-faint);
+}
+.studio-hairline-t {
+  border-top: 1px solid var(--color-rule);
+}
+.studio-hairline-b {
+  border-bottom: 1px solid var(--color-rule);
+}
+.studio-section-rule {
+  border-top: 1px solid var(--color-text-primary);
+}
+
+.studio-hero-headline {
+  font-family: var(--font-display-stack);
+  font-size: clamp(2.8rem, 6.2vw, 4.9rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+}
+.studio-section-heading {
+  font-family: var(--font-display-stack);
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* Buttons: sharp, 0px radius. */
+.studio-btn-solid {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  border: 1px solid var(--color-accent);
+  transition: opacity 260ms ease;
+}
+.studio-btn-solid:hover:not(:disabled) {
+  opacity: 0.86;
+}
+.studio-btn-solid:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.studio-btn-ghost {
+  border: 1px solid var(--color-rule);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border-soft);
+  transition:
+    border-color 260ms ease,
+    background-color 260ms ease;
 }
-.btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-/* :focus in CSS rather than onFocus/onBlur handlers mutating inline style. */
-.field {
-  padding: 13px 14px;
-  border: 1px solid var(--color-border-soft);
-  border-radius: var(--radius-field);
-  background: var(--color-field);
-  font-size: 15px;
-  color: var(--color-text-primary);
-  font-family: inherit;
-  outline: none;
-}
-.field:focus {
-  border-color: var(--color-accent);
-}
-
-.card {
-  display: block;
-  padding: clamp(18px, 3vw, 26px);
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  color: var(--color-text-primary);
-  transition: background 0.5s ease, border-color 0.5s ease;
-}
-
-.eyebrow {
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-}
-.eyebrow-num {
-  font-family: var(--font-mono-stack);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-accent);
-}
-.eyebrow-label {
-  margin: 0;
-  font-family: var(--font-mono-stack);
-  font-size: clamp(13px, 1.4vw, 15px);
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-/* Pill state via data-on instead of two JS mouse handlers per pill. */
-.bh-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border-soft);
-  background: var(--color-field);
-  color: var(--color-text-subtle);
-  font-family: var(--font-mono-stack);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 0.5s ease, background 0.5s ease, color 0.5s ease;
-}
-.bh-pill:hover {
-  border-color: var(--color-border-hover);
-}
-.bh-pill[data-on="true"] {
-  background: var(--color-text-primary);
+.studio-btn-ghost:hover {
   border-color: var(--color-text-primary);
-  color: var(--color-on-dark);
-}
-/* Learning group reads as provisional: a dashed outline sets it apart from
-   the solid working-skills pills without a second colour. */
-.bh-pill[data-learning="true"]:not([data-on="true"]) {
-  border-style: dashed;
+  background-color: var(--color-surface);
 }
 
-/* Word spans that the BlackHole canvas lightens as it passes over them.
-   No transition here: the canvas writes color every frame, so a CSS
-   transition would fight it. */
-.bh-word {
-  color: inherit;
+/* Inline typographic technology selector. */
+.studio-tech-item {
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid transparent;
+  transition:
+    color 240ms ease,
+    border-color 240ms ease;
+}
+.studio-tech-item:hover {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-text-primary);
+}
+.studio-tech-item.is-active {
+  color: var(--color-text-primary);
+  font-weight: 500;
+  border-bottom-color: var(--color-accent);
+}
+/* The learning group reads as provisional: a dashed rule under the active
+   item, where the working groups get a solid one. */
+.studio-tech-item.is-learning.is-active {
+  border-bottom-style: dashed;
+}
+
+/* Technology readout: fades and sinks 5px, the copy is swapped while it is
+   invisible (tech_index.tsx swaps at 340ms), then it fades back in. */
+.studio-tech-readout {
+  transition:
+    opacity 360ms ease,
+    transform 420ms var(--ease-gallery);
+}
+.studio-tech-readout.is-fading {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+/* Expandable project rows. Animating grid-template-rows from 0fr to 1fr
+   reaches the content's real height without measuring it in JS; the inner
+   wrapper's min-height: 0 is what lets the track collapse at all. */
+.studio-project-row {
+  border-bottom: 1px solid var(--color-rule);
+  transition: background-color 360ms ease;
+}
+.studio-project-row:hover {
+  background-color: var(--color-accent-wash);
+}
+.studio-project-row.is-open {
+  background-color: var(--color-surface);
+}
+.studio-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 680ms var(--ease-gallery),
+    opacity 540ms ease;
+}
+.studio-project-row.is-open .studio-accordion-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.studio-accordion-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.studio-accordion-content {
+  transform: translateY(-8px);
+  transition: transform 640ms var(--ease-gallery);
+}
+.studio-project-row.is-open .studio-accordion-content {
+  transform: translateY(0);
+}
+.studio-toggle-icon {
+  display: inline-block;
+  transition: transform 520ms var(--ease-gallery);
+}
+.studio-project-row.is-open .studio-toggle-icon {
+  transform: rotate(45deg);
+}
+
+/* Underline form inputs. The underline uses the field-edge token rather
+   than the faint hairline, which was too faint to show where a field is. */
+.studio-line-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-border-field);
+  border-radius: 0;
+  color: var(--color-text-primary);
+  padding: 12px 0;
+  font-size: 15px;
+  transition: border-color 260ms ease;
+}
+.studio-line-input::placeholder {
+  color: var(--color-text-faint);
+}
+.studio-line-input:focus {
+  outline: none;
+  border-bottom-color: var(--color-accent);
+}
+.studio-line-input[aria-invalid="true"] {
+  border-bottom-color: var(--color-danger);
+}
+
+/* Validation and confirmation messages fade in rather than pop. */
+.studio-fade-msg {
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 420ms ease,
+    max-height 440ms ease,
+    transform 420ms ease;
+}
+.studio-fade-msg.is-visible {
+  opacity: 1;
+  max-height: 44px;
+  transform: translateY(0);
 }
 
 /* --- preserved from the original site --- */
@@ -259,49 +335,17 @@ body {
   transform-origin: center top;
 }
 
-@keyframes floatY {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-/* Tech pills float only while the black hole is active. The per-pill
-   animation-delay is set inline so they stagger. */
-body.bh-active .bh-pill {
-  animation-name: floatY;
-  animation-duration: 2.8s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
-/* Motion switch. The class is added to <html> only to turn animation OFF,
-   so the default (and the server-rendered markup) stays animated and there
-   is no flash on hydration. The black hole itself is not listed here: it is
-   unmounted outright when motion is off, which is cheaper than hiding it.
-
-   Kept deliberately broad. A visitor who asks for no animation means all of
-   it, not just the parts that were convenient to gate. */
-html.motion-off *,
-html.motion-off *::before,
-html.motion-off *::after {
-  animation: none !important;
-  transition: none !important;
-  scroll-behavior: auto !important;
-}
-
-@keyframes bhWave {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(18deg);
-  }
-  75% {
-    transform: rotate(-8deg);
+/* The operating system's "reduce motion" setting. Near-zero durations
+   rather than `none`, so anything that relies on its end state (a
+   fill-mode animation, an accordion's open height) still lands there
+   instantly. Covers smooth anchor scrolling too. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
