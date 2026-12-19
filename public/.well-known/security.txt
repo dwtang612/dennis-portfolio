@@ -1,0 +1,9 @@
+# Security contact for dennistang.dev (RFC 9116).
+# If you have found a vulnerability in this site, please email me.
+# Renew the Expires date before it passes; the standard treats an
+# expired file as stale.
+
+Contact: mailto:dwtang612@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://dennistang.dev/.well-known/security.txt
