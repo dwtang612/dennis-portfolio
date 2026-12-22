@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { DM_Sans, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { SOCIAL_LINKS } from "@/components/Socials";
@@ -73,6 +74,9 @@ export default function RootLayout({
             </div>
           </footer>
         </main>
+
+        {/* Cookieless page-view counts. Only reports from Vercel deployments. */}
+        <Analytics />
       </body>
     </html>
   );
