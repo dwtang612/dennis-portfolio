@@ -78,6 +78,10 @@ web_modules/
 .next
 out
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Nuxt.js build / generate output
 .nuxt
 dist
@@ -138,7 +142,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Local-only notes (session summaries, scratchpads — never pushed)
+# Local-only notes (session summaries, scratchpads; never pushed)
 .notes/
 
 # macOS metadata
