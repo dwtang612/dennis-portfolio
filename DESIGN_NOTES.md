@@ -3,10 +3,6 @@
 Working memory for the non-obvious decisions in this codebase. The code
 itself is kept light on comments; explanations and rationale live here.
 
-Parts of this codebase and this document were drafted and refactored with
-Claude (Anthropic) as a collaborator. Direction, design choices, and final
-shape are mine.
-
 ## Design tokens (`app/globals.css`)
 
 Everything resolves from `:root`: colour, font stacks and the motion curve.
@@ -46,9 +42,9 @@ faint. Form fields are not: an input's edge is what identifies it, so WCAG
 1.4.11 wants 3:1. `--color-border-field` (`#8f897d`) gives 3.1:1, and the
 underline inputs use it.
 
-A note worth keeping: warm cream plus a serif display face is close to
-claude.ai's own look. The sage accent is what separates the two, so if the
-site ever reads as derivative, the canvas is the lever to pull.
+A note worth keeping: warm cream plus a serif display face is a common
+pairing. The sage accent is what sets this one apart, so if the site ever
+reads as derivative, the canvas is the lever to pull.
 
 ### Typography
 Newsreader for headlines (an optical-size serif, so it tightens and gains

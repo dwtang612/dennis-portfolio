@@ -1,5 +1,7 @@
 # dennis-porto
 
+**Live at [dennistang.dev](https://dennistang.dev)**
+
 Personal portfolio for **Dennis Tang**, a software engineer working at the
 intersection of product code and the systems that keep it reliable. Built
 as a Next.js 16 App Router app with a lightweight MongoDB-backed contact
@@ -23,8 +25,12 @@ form.
 - **MongoDB-backed contact form.** Writes go through a typed,
   Zod-validated Next.js route handler, with a honeypot for bots and inline
   validation that mirrors the server's rules. Only a confirmed write shows
-  as sent; failures say so and keep the visitor's text. Admin dashboard at `/admin` uses
-  HMAC-signed session cookies (no auth library).
+  as sent; failures say so and keep the visitor's text.
+- **Hand-rolled admin auth.** Messages are reviewed at `/admin`, behind an
+  HMAC-signed session cookie, with no auth library.
+- **Self-maintaining database.** A daily Vercel Cron job pings MongoDB
+  through a token-protected route, so the free Atlas cluster never sits
+  idle long enough to be paused.
 - **Sticky, route-aware top bar.** One `SiteNav` renders the full nav on
   the homepage and a "Back home" / "Back to projects" link everywhere
   else, pinned to the top with a translucent backdrop.
@@ -42,6 +48,7 @@ form.
 | Fonts | Newsreader (display), DM Sans (body), IBM Plex Mono (metadata) |
 | Data | MongoDB Atlas via Mongoose, validated with Zod |
 | Analytics | Vercel Web Analytics (cookieless) |
+| Hosting | Vercel, with Vercel Cron |
 | UI | shadcn/ui-style primitives, hand-rolled SVG icons |
 | Tooling | pnpm, ESLint 9 (flat config), Volta |
 
@@ -56,6 +63,7 @@ app/
   experiments/particles/      Standalone particle field demo
   admin/                      HMAC-session-protected message dashboard
   api/contact/route.ts        POST handler backing the contact form
+  api/keep_alive/route.ts     Daily database ping, called by Vercel Cron
   about/page.tsx              Permanent redirect to /journey
   contact/page.tsx            Permanent redirect to /#contact
   template.tsx                Per-navigation scroll-to-top + fade-in
@@ -83,6 +91,10 @@ lib/
   project_assets.ts           Server-side probe for per-project image files
   models/ContactMessage.ts    Mongoose schema for contact messages
   utils.ts                    cn() helper (clsx + tailwind-merge)
+public/
+  projects/<slug>/            Case study images, picked up automatically
+  .well-known/security.txt    Security contact (renew its Expires date yearly)
+vercel.json                   Cron schedule for the keep-alive route
 ```
 
 ## Running it locally
@@ -92,14 +104,27 @@ pnpm install
 pnpm dev    # http://localhost:3000
 ```
 
-The site runs fully without any external services. The contact form
-gracefully disables itself when `MONGODB_URI` is not configured;
-everything else (Home, Journey, Projects, the experiments) is static.
+The public site runs without any external services. To use the contact
+form or the admin dashboard, copy `.env.example` to `.env` and fill in:
+
+| Variable | Needed for |
+| --- | --- |
+| `MONGODB_URI` | Storing contact messages. Without it the form is read-only. |
+| `ADMIN_PASSWORD` | Signing in at `/admin` |
+| `ADMIN_SESSION_SECRET` | Signing the admin session cookie (32+ random characters) |
+| `CRON_SECRET` | Authorizing the keep-alive route. Only needed in production. |
+
+Before opening a pull request:
+
+```bash
+pnpm lint
+pnpm build
+```
 
 ## Implementation notes
 
-For design rationale, animation systems, and other
-non-obvious decisions, see [DESIGN_NOTES.md](./DESIGN_NOTES.md).
+For design rationale, animation systems, and other non-obvious decisions,
+see [DESIGN_NOTES.md](./DESIGN_NOTES.md).
 
 ## License
 
