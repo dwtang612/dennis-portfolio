@@ -41,6 +41,7 @@ form.
 | Styling | Tailwind 4, CSS variables |
 | Fonts | Newsreader (display), DM Sans (body), IBM Plex Mono (metadata) |
 | Data | MongoDB Atlas via Mongoose, validated with Zod |
+| Analytics | Vercel Web Analytics (cookieless) |
 | UI | shadcn/ui-style primitives, hand-rolled SVG icons |
 | Tooling | pnpm, ESLint 9 (flat config), Volta |
 
