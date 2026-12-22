@@ -50,6 +50,7 @@ form.
 | Analytics | Vercel Web Analytics (cookieless) |
 | Hosting | Vercel, with Vercel Cron |
 | UI | shadcn/ui-style primitives, hand-rolled SVG icons |
+| Testing | Playwright, run by GitHub Actions on every pull request |
 | Tooling | pnpm, ESLint 9 (flat config), Volta |
 
 ## Project layout
@@ -94,6 +95,8 @@ lib/
 public/
   projects/<slug>/            Case study images, picked up automatically
   .well-known/security.txt    Security contact (renew its Expires date yearly)
+tests/                        Playwright: pages, homepage, contact form, access
+.github/workflows/            Lint, type and browser checks on pull requests
 vercel.json                   Cron schedule for the keep-alive route
 ```
 
@@ -118,8 +121,14 @@ Before opening a pull request:
 
 ```bash
 pnpm lint
-pnpm build
+pnpm typecheck
+pnpm test
 ```
+
+`pnpm test` needs Google Chrome installed. It builds and starts its own copy
+of the site against a database address that does not exist, so it can never
+touch real messages. GitHub Actions runs the same three commands on every
+pull request.
 
 ## Implementation notes
 
